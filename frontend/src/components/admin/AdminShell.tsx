@@ -4,10 +4,9 @@ import { MenuOutlined } from '@ant-design/icons'
 import { Drawer } from 'antd'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
-import { useEffect, useState, type ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Button } from '@/components/ui'
-
-export const ADMIN_SESSION_KEY = 'kaizengo_admin_user'
+import { ADMIN_LOGIN_PATH } from '@/lib/auth'
 
 const NAV_ITEMS = [
   { key: '/admin/demos', label: 'Demo' },
@@ -20,17 +19,14 @@ export function AdminShell({ children }: { children: ReactNode }) {
   const router = useRouter()
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
-  useEffect(() => {
-    const saved = sessionStorage.getItem(ADMIN_SESSION_KEY)
-    if (!saved) {
-      router.replace('/admin/login')
+  const handleLogout = async () => {
+    try {
+      await fetch('/api/auth/logout', { method: 'POST' })
+    } finally {
+      setMobileMenuOpen(false)
+      router.replace(ADMIN_LOGIN_PATH)
+      router.refresh()
     }
-  }, [router])
-
-  const handleLogout = () => {
-    sessionStorage.removeItem(ADMIN_SESSION_KEY)
-    setMobileMenuOpen(false)
-    router.push('/admin/login')
   }
 
   const sidebarContent = (

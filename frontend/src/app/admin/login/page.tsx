@@ -3,9 +3,9 @@
 import { App as AntdApp, Form, Input } from 'antd'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
-import { ADMIN_SESSION_KEY } from '@/components/admin/AdminShell'
 import { BrandLogo } from '@/components/layout/BrandLogo'
 import { Button } from '@/components/ui'
+import { getSafeAdminRedirect } from '@/lib/auth'
 
 interface LoginFormValues {
   username: string
@@ -19,20 +19,36 @@ export default function AdminLoginPage() {
 
   const handleFinish = async (values: LoginFormValues) => {
     setSubmitting(true)
-    setTimeout(() => {
-      const user = values.username.trim()
-      if (
-        (user === 'admin-demo' || user === 'admin') &&
-        values.password === 'admin123'
-      ) {
-        sessionStorage.setItem(ADMIN_SESSION_KEY, user)
-        message.success('Đăng nhập thành công')
-        router.push('/admin/demos')
-      } else {
-        message.error('Tên đăng nhập hoặc mật khẩu không chính xác.')
+    try {
+      const response = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          username: values.username.trim(),
+          password: values.password,
+        }),
+      })
+
+      const data = (await response.json().catch(() => null)) as {
+        message?: string
+      } | null
+
+      if (!response.ok) {
+        message.error(
+          data?.message || 'Tên đăng nhập hoặc mật khẩu không chính xác.'
+        )
         setSubmitting(false)
+        return
       }
-    }, 250)
+
+      const from = new URLSearchParams(window.location.search).get('from')
+      message.success('Đăng nhập thành công')
+      router.replace(getSafeAdminRedirect(from))
+      router.refresh()
+    } catch {
+      message.error('Không thể kết nối máy chủ. Vui lòng thử lại.')
+      setSubmitting(false)
+    }
   }
 
   return (
