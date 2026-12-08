@@ -3,8 +3,8 @@
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useEffect, useMemo, useState } from 'react'
-import { BrandLogo } from '@/components/layout/BrandLogo'
 import { Footer } from '@/components/layout/Footer'
+import { Navbar } from '@/components/layout/Navbar'
 import { DemoPreviewVisual } from '@/components/showcase/DemoPreviewVisual'
 import { Button, Card, CardTitle, EmptyState, Input, Modal } from '@/components/ui'
 import { CATEGORIES, DEMOS } from '@/data/showcase'
@@ -59,17 +59,7 @@ export function LibraryClient() {
 
   return (
     <div className="min-h-screen flex flex-col bg-white">
-      <header className="w-full border-b border-[#F0F3F3] bg-white sticky top-0 z-40">
-        <div className="max-w-[1296px] mx-auto px-6 lg:px-8 h-[76px] lg:h-[92px] flex items-center justify-between">
-          <BrandLogo variant="plain" />
-          <Link
-            href="/"
-            className="text-[16px] leading-[22.4px] font-medium text-[#161616] hover:text-[#DD3333] transition-colors"
-          >
-            Quay lại
-          </Link>
-        </div>
-      </header>
+      <Navbar showCta={false} containerClassName="max-w-[1296px] px-6 lg:px-8" />
 
       <main className="flex-1 max-w-[1296px] w-full mx-auto px-6 lg:px-8 pt-10 lg:pt-14 pb-20 lg:pb-28">
         <div>

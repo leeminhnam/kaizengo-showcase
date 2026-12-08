@@ -1,6 +1,5 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
-import { BrandLogo } from '@/components/layout/BrandLogo'
+import { Navbar } from '@/components/layout/Navbar'
 import { Badge, Button, Card } from '@/components/ui'
 import { DEMOS } from '@/data/showcase'
 
@@ -27,26 +26,7 @@ export default async function DemoViewerPage({ params }: DemoPageProps) {
 
   return (
     <div className="min-h-screen flex flex-col bg-white">
-      <header className="w-full bg-white border-b border-[#F0F3F3]">
-        <div className="max-w-[1392px] mx-auto px-4 md:px-6 h-[80px] lg:h-[92px] flex items-center justify-between gap-4">
-          <div className="flex items-center gap-6 lg:gap-12 min-w-0">
-            <BrandLogo variant="plain" />
-            <div className="hidden sm:flex items-center gap-3 min-w-0">
-              <h1 className="text-[18px] lg:text-[22px] leading-[30.8px] font-medium text-[#161616] truncate">
-                {demo ? demo.libraryTitle : 'Trải nghiệm demo'}
-              </h1>
-              {demo && <Badge variant="brand">{demo.typeLabel}</Badge>}
-            </div>
-          </div>
-
-          <Link
-            href="/library"
-            className="text-[16px] leading-[22.4px] font-medium text-[#161616] hover:text-[#DD3333] transition-colors shrink-0"
-          >
-            Quay lại
-          </Link>
-        </div>
-      </header>
+      <Navbar showCta={false} containerClassName="max-w-[1392px] px-4 md:px-6" />
 
       <main className="flex-1 p-4 md:p-6 flex">
         <Card

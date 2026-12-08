@@ -23,7 +23,7 @@ export default function HomePage() {
 
       <main className="flex-1">
         {/* Hero Section */}
-        <section className="relative min-h-[850px] lg:min-h-[980px] flex flex-col justify-between overflow-hidden bg-[#161616]">
+        <section className="relative min-h-[760px] lg:min-h-[896px] flex flex-col justify-between overflow-hidden bg-[#161616]">
           <img
             src="/assets/hero-bg.png"
             alt=""
@@ -35,7 +35,7 @@ export default function HomePage() {
             aria-hidden="true"
           />
 
-          <div className="relative z-10 max-w-[1120px] w-full mx-auto px-6 lg:px-0 pt-[220px] lg:pt-[262px]">
+          <div className="relative z-10 max-w-[1120px] w-full mx-auto px-6 lg:px-0 pt-[120px] lg:pt-[176px]">
             <h1 className="max-w-[920px] text-[42px] leading-[48.72px] lg:text-[64px] lg:leading-[72.96px] font-medium text-white tracking-[-0.02em]">
               Giải pháp số cho
               <br />

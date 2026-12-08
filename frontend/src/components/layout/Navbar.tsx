@@ -1,15 +1,24 @@
 'use client'
 
+import { MenuOutlined } from '@ant-design/icons'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { Button, Modal } from '@/components/ui'
 import { BrandLogo } from './BrandLogo'
 
-export function Navbar() {
+interface NavbarProps {
+  showCta?: boolean
+  containerClassName?: string
+}
+
+export function Navbar({ showCta = true, containerClassName = 'max-w-[1120px] px-6 lg:px-0' }: NavbarProps) {
   const [menuOpen, setMenuOpen] = useState(false)
   const pathname = usePathname()
   const router = useRouter()
+
+  const isLibraryOrDemo = pathname === '/library' || pathname.startsWith('/demo/')
+  const shouldShowCta = showCta && !isLibraryOrDemo
 
   const handleSectionLink = (sectionId: string) => {
     setMenuOpen(false)
@@ -25,42 +34,56 @@ export function Navbar() {
 
   return (
     <>
-      <header className="fixed top-4 md:top-6 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-32px)] max-w-[1120px]">
+      <header className="sticky top-0 z-50 w-full bg-white border-b border-[#E8EDED]">
         <nav
           aria-label="Điều hướng chính"
-          className="h-[68px] md:h-[72px] bg-[#262A2D] rounded-[10px] px-2 md:px-3 flex items-center justify-between shadow-[0_8px_30px_rgba(0,0,0,0.22)]"
+          className={`w-full mx-auto h-[72px] md:h-[84px] flex items-center justify-between ${containerClassName}`}
         >
-          <BrandLogo variant="pill" onClick={() => setMenuOpen(false)} />
+          <BrandLogo variant="pill" className="!px-0" onClick={() => setMenuOpen(false)} />
 
           {/* Desktop links */}
-          <div className="hidden lg:flex items-center gap-9 ml-auto mr-8">
-            <button
-              type="button"
-              onClick={() => handleSectionLink('demo-tieu-bieu')}
-              className="text-[15px] leading-[18px] font-medium text-white hover:text-[#D2D8DA] transition-colors cursor-pointer"
-            >
-              Demo tiêu biểu
-            </button>
+          <div
+            className={`hidden lg:flex items-center gap-10 ml-auto ${
+              shouldShowCta ? 'mr-10' : ''
+            }`}
+          >
             <Link
               href="/library"
-              className="text-[15px] leading-[18px] font-medium text-white hover:text-[#D2D8DA] transition-colors"
+              className={`text-[15px] leading-[18px] font-medium transition-colors ${
+                isLibraryOrDemo
+                  ? 'text-[#DD3333]'
+                  : 'text-[#161616] hover:text-[#DD3333]'
+              }`}
             >
-              Thư viện
+              Khám phá demo
             </Link>
             <button
               type="button"
+              onClick={() => handleSectionLink('demo-tieu-bieu')}
+              className="text-[15px] leading-[18px] font-medium text-[#161616] hover:text-[#DD3333] transition-colors cursor-pointer"
+            >
+              Về KaizenGo
+            </button>
+            <button
+              type="button"
               onClick={() => handleSectionLink('lien-he')}
-              className="text-[15px] leading-[18px] font-medium text-white hover:text-[#D2D8DA] transition-colors cursor-pointer"
+              className="text-[15px] leading-[18px] font-medium text-[#161616] hover:text-[#DD3333] transition-colors cursor-pointer"
             >
               Liên hệ
             </button>
           </div>
 
-          <div className="hidden lg:block">
-            <Button href="/library" variant="primary" className="w-[144px] h-[54px]">
-              Xem demo
-            </Button>
-          </div>
+          {shouldShowCta && (
+            <div className="hidden lg:block">
+              <Button
+                href="/library"
+                variant="primary"
+                className="w-[148px] !h-[52px] !rounded-[8px]"
+              >
+                Xem demo
+              </Button>
+            </div>
+          )}
 
           {/* Mobile hamburger button */}
           <button
@@ -68,9 +91,9 @@ export function Navbar() {
             onClick={() => setMenuOpen(true)}
             aria-label="Mở menu"
             aria-expanded={menuOpen}
-            className="lg:hidden inline-flex items-center justify-center w-[52px] h-[44px] rounded-[6px] bg-[#262A2D] hover:bg-[#32373B] transition-colors cursor-pointer mr-1"
+            className="lg:hidden inline-flex items-center justify-center w-[44px] h-[44px] rounded-[8px] border border-[#D9DEDF] bg-white hover:bg-[#F3F4F4] text-[#161616] text-[18px] transition-colors cursor-pointer"
           >
-            <img src="/assets/icon-menu.svg" alt="" className="w-[52px] h-[44px]" />
+            <MenuOutlined />
           </button>
         </nav>
       </header>
@@ -109,20 +132,20 @@ export function Navbar() {
             </Button>
 
             <div className="mt-8 flex flex-col gap-4 border-t border-[#E8EDED] pt-6">
-              <button
-                type="button"
-                onClick={() => handleSectionLink('demo-tieu-bieu')}
-                className="text-left text-[18px] leading-[26px] font-medium text-[#262A2D] hover:text-[#DD3333] transition-colors cursor-pointer"
-              >
-                Demo tiêu biểu
-              </button>
               <Link
                 href="/library"
                 onClick={() => setMenuOpen(false)}
                 className="text-[18px] leading-[26px] font-medium text-[#262A2D] hover:text-[#DD3333] transition-colors"
               >
-                Thư viện demo
+                Khám phá demo
               </Link>
+              <button
+                type="button"
+                onClick={() => handleSectionLink('demo-tieu-bieu')}
+                className="text-left text-[18px] leading-[26px] font-medium text-[#262A2D] hover:text-[#DD3333] transition-colors cursor-pointer"
+              >
+                Về KaizenGo
+              </button>
               <button
                 type="button"
                 onClick={() => handleSectionLink('lien-he')}
