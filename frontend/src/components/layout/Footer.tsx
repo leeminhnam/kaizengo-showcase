@@ -51,7 +51,10 @@ export function Footer() {
                 </button>
               </li>
               <li>
-                <Link href="/library" className="hover:text-white transition-colors">
+                <Link
+                  href="/library"
+                  className="text-[#D8DEE0] hover:text-white transition-colors"
+                >
                   Thư viện demo
                 </Link>
               </li>
@@ -60,7 +63,7 @@ export function Footer() {
                   href="https://kaizengo.vn"
                   target="_blank"
                   rel="noreferrer"
-                  className="hover:text-white transition-colors"
+                  className="text-[#D8DEE0] hover:text-white transition-colors"
                 >
                   Về KaizenGo
                 </a>
@@ -70,7 +73,7 @@ export function Footer() {
                   href="https://www.facebook.com"
                   target="_blank"
                   rel="noreferrer"
-                  className="hover:text-white transition-colors"
+                  className="text-[#D8DEE0] hover:text-white transition-colors"
                 >
                   Facebook
                 </a>

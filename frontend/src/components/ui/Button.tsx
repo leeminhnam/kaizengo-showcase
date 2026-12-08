@@ -4,7 +4,7 @@ import { Button as AntButton, type ButtonProps as AntButtonProps } from 'antd'
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 
-export type ButtonVariant = 'primary' | 'dark' | 'ink' | 'secondary' | 'ghost'
+export type ButtonVariant = 'primary' | 'dark' | 'ink' | 'secondary' | 'outline' | 'ghost'
 export type ButtonSize = 'sm' | 'md' | 'lg'
 
 export interface ButtonProps
@@ -21,6 +21,7 @@ const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   dark: '!bg-[#262A2D] hover:!bg-[#161616] !text-white !border-transparent !font-semibold',
   ink: '!bg-[#161616] hover:!bg-[#262A2D] !text-white !border-transparent !font-medium',
   secondary: '!bg-[#F3F4F4] hover:!bg-[#E8EDED] !text-[#161616] !border-transparent !font-medium',
+  outline: '!bg-white hover:!bg-[#F5F7F7] !text-[#161616] !border !border-[#D9DEDF] !font-medium',
   ghost: '!bg-white hover:!bg-[#F3F4F4] !text-[#161616] !border-transparent !font-medium',
 }
 

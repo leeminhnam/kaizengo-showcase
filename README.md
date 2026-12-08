@@ -32,19 +32,24 @@ showcase-kaizengo/
 │   │   └── assets/                # Logo KaizenGo, ảnh nền, ảnh minh họa, logo 8 đối tác, icon SVG
 │   ├── src/
 │   │   ├── app/
+│   │   │   ├── admin/
+│   │   │   │   ├── login/         # Trang đăng nhập quản trị (/admin/login)
+│   │   │   │   └── (dashboard)/   # Phân hệ quản trị có AdminShell (/admin, /categories, /demos, /users)
 │   │   │   ├── demo/[slug]/       # Trang Viewer trải nghiệm demo (/demo/:slug)
 │   │   │   ├── library/           # Trang Thư viện demo (/library)
 │   │   │   ├── globals.css        # Design tokens Tailwind v4 & hiệu ứng marquee
-│   │   │   ├── layout.tsx         # RootLayout (next/font Inter + Metadata)
+│   │   │   ├── layout.tsx         # RootLayout (next/font Inter + AntdProvider + Metadata)
 │   │   │   └── page.tsx           # Trang chủ (/)
 │   │   ├── components/
+│   │   │   ├── admin/             # AdminShell, DashboardOverview, CategoriesManager, DemosManager, UsersManager
 │   │   │   ├── layout/            # BrandLogo, Navbar, Footer
 │   │   │   ├── providers/         # AntdProvider (AntdRegistry + ConfigProvider vi_VN)
 │   │   │   ├── showcase/          # PartnerMarquee, DemoPreviewVisual, LibraryClient
 │   │   │   └── ui/                # Bộ UI dùng chung bọc Ant Design (Button, Card, Input, Modal, ...)
-│   │   ├── data/                  # Dữ liệu mẫu tương thích schema SRS (showcase.ts)
+│   │   ├── data/                  # Dữ liệu mẫu Showcase & Admin tương thích SRS
+│   │   ├── services/              # HTTP API client chuẩn bị kết nối backend Go (apiClient.ts)
 │   │   ├── theme/                 # Cấu hình theme Ant Design theo design token KaizenGo (antdTheme.ts)
-│   │   └── types/                 # Định nghĩa TypeScript (Category, DemoItem, PartnerLogo)
+│   │   └── types/                 # Định nghĩa TypeScript cho Showcase & Admin (SRS)
 │   ├── next.config.ts
 │   ├── postcss.config.mjs
 │   └── package.json

@@ -43,12 +43,12 @@ export const kaizenGoTheme: ThemeConfig = {
       paddingInline: 16,
     },
     Select: {
-      borderRadius: 8,
-      colorBgContainer: '#F3F4F4',
-      colorBorder: 'transparent',
-      hoverBorderColor: '#D9DEDF',
+      borderRadius: 6,
+      colorBgContainer: '#FFFFFF',
+      colorBorder: '#D9DEDF',
+      hoverBorderColor: '#58636B',
       activeBorderColor: '#262A2D',
-      controlHeight: 52,
+      controlHeight: 44,
     },
     Card: {
       borderRadiusLG: 16,

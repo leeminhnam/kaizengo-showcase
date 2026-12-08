@@ -8,7 +8,7 @@ import { kaizenGoTheme } from '@/theme/antdTheme'
 
 export function AntdProvider({ children }: { children: ReactNode }) {
   return (
-    <AntdRegistry>
+    <AntdRegistry layer>
       <ConfigProvider theme={kaizenGoTheme} locale={viVN}>
         <AntdApp>{children}</AntdApp>
       </ConfigProvider>

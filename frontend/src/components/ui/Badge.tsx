@@ -35,7 +35,7 @@ export function Badge({
 }: BadgeProps) {
   return (
     <AntTag
-      bordered={false}
+      variant="filled"
       className={[
         '!m-0 inline-flex items-center !rounded-[4px] !font-medium shrink-0',
         VARIANT_CLASSES[variant],
