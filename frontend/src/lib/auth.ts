@@ -1,5 +1,5 @@
 export const ADMIN_SESSION_COOKIE = 'kaizengo_admin_session'
-export const ADMIN_SESSION_MAX_AGE = 60 * 60 * 24 // 24 giờ
+// Backend alone issues the seven-day HttpOnly cookie.
 export const ADMIN_LOGIN_PATH = '/admin/login'
 export const ADMIN_DEFAULT_PATH = '/admin/demos'
 

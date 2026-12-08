@@ -1,0 +1,8 @@
+.git
+.env
+.env.*
+.secrets
+bin
+*.out
+*.exe
+README.md

@@ -26,7 +26,7 @@ export function Footer() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1.35fr_0.75fr_1.05fr_1.15fr] gap-10 lg:gap-12">
           {/* Column 1: Brand */}
           <div className="flex flex-col items-start">
-            <BrandLogo variant="pill" />
+            <BrandLogo variant="dark" />
             <p className="mt-6 max-w-[260px] text-[18px] leading-[27px] font-medium text-white">
               Mang lại giá trị thực cho doanh nghiệp.
             </p>
@@ -70,7 +70,7 @@ export function Footer() {
               </li>
               <li>
                 <a
-                  href="https://www.facebook.com"
+                  href="https://www.facebook.com/p/Kaizengovn-61574125167322/"
                   target="_blank"
                   rel="noreferrer"
                   className="text-[#D8DEE0] hover:text-white transition-colors"
@@ -111,12 +111,12 @@ export function Footer() {
               </h4>
               <div className="mt-4 flex flex-col gap-2 text-[14px] leading-[21px] text-[#D8DEE0]">
                 <div className="flex items-center justify-between gap-4 max-w-[240px]">
-                  <span className="text-[#9AA4AA]">Thứ 2 – Thứ 6</span>
-                  <span className="font-medium text-white tabular-nums">09:00 – 19:00</span>
+                  <span className="text-[#9AA4AA]">Thứ 2 - Thứ 6</span>
+                  <span className="font-medium text-white tabular-nums">09:00 - 19:00</span>
                 </div>
                 <div className="flex items-center justify-between gap-4 max-w-[240px]">
                   <span className="text-[#9AA4AA]">Thứ 7, CN</span>
-                  <span className="font-medium text-white tabular-nums">10:00 – 14:00</span>
+                  <span className="font-medium text-white tabular-nums">10:00 - 14:00</span>
                 </div>
               </div>
             </div>
@@ -154,8 +154,7 @@ export function Footer() {
             © 2026 KaizenGo. Thay đổi để phát triển.
           </p>
           <p className="text-[12px] leading-[18px] text-[#7E888E]">
-            Ảnh robot trong thẻ demo: Clemenspool / CC0. Các hình đồ họa là minh họa, chưa phải
-            screenshot sản phẩm.
+            Danh mục và nội dung demo được cập nhật trực tiếp từ hệ thống KaizenGo Showcase.
           </p>
         </div>
       </div>

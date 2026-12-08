@@ -12,7 +12,7 @@ const inter = Inter({
 })
 
 export const metadata: Metadata = {
-  title: 'KaizenGo Showcase — Giải pháp số cho sản xuất thông minh',
+  title: 'KaizenGo Showcase - Giải pháp số cho sản xuất thông minh',
   description:
     'Trải nghiệm MESGO, ERPGO và các giải pháp công nghiệp, quản trị doanh nghiệp và IoT/IIoT của KaizenGo theo từng nghiệp vụ.',
 }

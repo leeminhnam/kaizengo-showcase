@@ -1,41 +1,64 @@
 import Link from 'next/link'
 import { Footer } from '@/components/layout/Footer'
 import { Navbar } from '@/components/layout/Navbar'
-import { DemoPreviewVisual } from '@/components/showcase/DemoPreviewVisual'
+import { HeroBackgroundVideo } from '@/components/showcase/HeroBackgroundVideo'
+import { HomeAboutSection } from '@/components/showcase/HomeAboutSection'
+import { HomeCategoryRail } from '@/components/showcase/HomeCategoryRail'
+import { HomeDemoExplorer } from '@/components/showcase/HomeDemoExplorer'
 import { PartnerMarquee } from '@/components/showcase/PartnerMarquee'
+import { Button } from '@/components/ui'
+import type { Envelope, Page } from '@/services/apiClient'
+import { serverRequest } from '@/services/serverApi'
 import {
-  Button,
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui'
-import { DEMOS } from '@/data/showcase'
+  toCategory,
+  toDemo,
+  type PublicCategory,
+  type PublicDemo,
+} from '@/services/showcaseApi'
+import type { Category, DemoItem } from '@/types/showcase'
 
-export default function HomePage() {
-  const featuredDemos = DEMOS.filter((demo) => demo.featured && demo.isActive)
+export default async function HomePage() {
+  let failure = ''
+  let categories: Category[] = []
+  let featuredDemos: DemoItem[] = []
+
+  const [demosResult, categoriesResult] = await Promise.allSettled([
+    serverRequest<Page<PublicDemo>>('/demos?page_size=4'),
+    serverRequest<Envelope<PublicCategory[]>>('/categories'),
+  ])
+
+  if (categoriesResult.status === 'fulfilled') {
+    categories = categoriesResult.value.data.map(toCategory)
+  }
+
+  if (demosResult.status === 'fulfilled') {
+    featuredDemos = demosResult.value.data.map((value) => toDemo(value, categories))
+  } else {
+    failure = 'Không thể tải demo lúc này. Vui lòng thử lại sau.'
+  }
 
   return (
     <div className="min-h-screen flex flex-col bg-white">
-      <Navbar />
+      <Navbar categories={categories} />
 
       <main className="flex-1">
-        {/* Hero Section */}
-        <section className="relative min-h-[760px] lg:min-h-[896px] flex flex-col justify-between overflow-hidden bg-[#161616]">
-          <img
-            src="/assets/hero-bg.png"
-            alt=""
+        {/* Hero Section - preserves video background and progressive blur overlays */}
+        <section className="relative min-h-[calc(100svh-72px)] lg:min-h-[calc(100svh-84px)] flex flex-col justify-between overflow-hidden bg-[#161616]">
+          <HeroBackgroundVideo />
+          <div
+            className="absolute inset-0 bg-[#161616]/50 lg:bg-[#161616]/35 pointer-events-none"
             aria-hidden="true"
-            className="absolute inset-0 w-full h-full object-cover object-center"
           />
           <div
-            className="absolute inset-0 bg-[#161616]/70 lg:bg-[#161616]/66"
+            className="absolute inset-0 hero-progressive-blur-soft bg-[#161616]/25 pointer-events-none"
+            aria-hidden="true"
+          />
+          <div
+            className="absolute inset-0 hero-progressive-blur-strong bg-[#161616]/60 pointer-events-none"
             aria-hidden="true"
           />
 
-          <div className="relative z-10 max-w-[1120px] w-full mx-auto px-6 lg:px-0 pt-[120px] lg:pt-[176px]">
+          <div className="relative z-10 max-w-[1120px] w-full mx-auto px-6 lg:px-0 pt-[84px] lg:pt-[124px]">
             <h1 className="max-w-[920px] text-[42px] leading-[48.72px] lg:text-[64px] lg:leading-[72.96px] font-medium text-white tracking-[-0.02em]">
               Giải pháp số cho
               <br />
@@ -47,122 +70,67 @@ export default function HomePage() {
               <br className="hidden lg:inline" /> công nghiệp của KaizenGo, theo cách của bạn.
             </p>
 
-            <div className="mt-14 lg:mt-[62px]">
-              <Button href="/library" variant="primary" className="w-[256px] lg:w-[254px]">
+            <div className="mt-12 lg:mt-[56px] flex flex-wrap items-center gap-4">
+              <Button
+                href="/library"
+                variant="primary"
+                className="!rounded-full !h-[54px] !px-8 min-w-[210px] !text-[15px]"
+              >
                 Khám phá demo
               </Button>
+              <a
+                href="#demo-tieu-bieu"
+                className="inline-flex items-center justify-center h-[54px] px-8 rounded-full border border-white/45 bg-white/10 hover:bg-white/20 backdrop-blur-md text-[15px] font-semibold text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+              >
+                Xem demo tiêu biểu
+              </a>
             </div>
           </div>
 
-          <div className="relative z-10 max-w-[1120px] w-full mx-auto px-6 lg:px-0 pt-20 pb-11 lg:pb-[76px]">
+          <div className="relative z-10 max-w-[1120px] w-full mx-auto px-6 lg:px-0 pt-12 pb-8 lg:pt-14 lg:pb-10">
             <PartnerMarquee />
           </div>
         </section>
 
-        {/* Featured Demos Section */}
+        {/* Featured Demos - Immersive Demo Explorer (V1) */}
         <section
           id="demo-tieu-bieu"
-          className="bg-[#F0F3F3] py-[66px] lg:py-[116px] scroll-mt-24"
+          className="bg-white py-[72px] lg:py-[112px] scroll-mt-24"
         >
           <div className="max-w-[1120px] mx-auto px-6 lg:px-0">
-            <div className="grid grid-cols-1 lg:grid-cols-[280px_1fr] gap-12 lg:gap-12 items-start">
-              <div className="lg:sticky lg:top-[120px]">
-                <h2 className="text-[34px] leading-[40.8px] lg:text-[42px] lg:leading-[48.72px] font-medium text-[#262A2D] tracking-[-0.02em]">
-                  <span className="lg:hidden">
-                    Trải nghiệm
-                    <br />
-                    các demo tiêu biểu.
-                  </span>
-                  <span className="hidden lg:inline">
-                    Trải nghiệm
-                    <br />
-                    các demo
-                    <br />
-                    tiêu biểu.
-                  </span>
-                </h2>
-
-                <p className="mt-6 lg:mt-9 max-w-[342px] lg:max-w-[272px] text-[18px] leading-[27px] lg:leading-[27.9px] font-normal text-[#58636B]">
-                  Từ sản xuất đến quản trị doanh nghiệp. Tìm trải nghiệm phù hợp với nhu cầu của
-                  bạn.
-                </p>
-
-                <div className="mt-10 lg:mt-[90px]">
-                  <Button href="/library" variant="dark" className="w-[256px] lg:w-[254px]">
-                    Xem tất cả demo
-                  </Button>
-                </div>
-              </div>
-
+            <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6">
               <div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  {featuredDemos.map((demo) => (
-                    <Link
-                      key={demo.id}
-                      href={`/demo/${demo.slug}`}
-                      className="group block rounded-[16px] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#DD3333]"
-                    >
-                      <Card
-                        variant="default"
-                        interactive
-                        className="p-[22px] pt-[30px] pb-[28px] flex flex-col justify-between min-h-[460px] md:min-h-[520px]"
-                      >
-                        <CardHeader className="px-1.5">
-                          <CardTitle className="text-[27px] leading-[31.86px] md:text-[30px] md:leading-[35.4px]">
-                            {demo.name}
-                          </CardTitle>
-                          <CardDescription className="mt-5 md:mt-[22px] min-h-[51px]">
-                            {demo.description}
-                          </CardDescription>
-                        </CardHeader>
-
-                        <CardContent className="mt-6 md:mt-7">
-                          <DemoPreviewVisual variant={demo.visualVariant} />
-                        </CardContent>
-
-                        <CardFooter className="mt-6 md:mt-7 px-1.5 flex items-center justify-between">
-                          <span className="text-[15px] leading-[18px] font-semibold text-[#262A2D] group-hover:text-[#DD3333] transition-colors">
-                            {demo.actionLabel}
-                          </span>
-                          <span
-                            aria-hidden="true"
-                            className="text-[16px] text-[#58636B] group-hover:text-[#DD3333] group-hover:translate-x-1 transition-all"
-                          >
-                            →
-                          </span>
-                        </CardFooter>
-                      </Card>
-                    </Link>
-                  ))}
-                </div>
-
-                <p className="mt-10 lg:mt-14 text-[12px] leading-[16.8px] lg:text-[13px] lg:leading-[18.2px] font-normal text-[#58636B]">
-                  Tên demo và hình xem trước minh họa bố cục. Nội dung thật sẽ được xác nhận khi
-                  tích hợp.
+                <h2 className="text-[34px] leading-[40.8px] lg:text-[42px] lg:leading-[48.72px] font-medium text-[#161616] tracking-[-0.02em]">
+                  Trải nghiệm các demo tiêu biểu.
+                </h2>
+                <p className="mt-3 max-w-[620px] text-[17px] leading-[26px] text-[#58636B]">
+                  Chọn một demo để xem mô tả nhanh hoặc mở trực tiếp phiên bản trải nghiệm.
                 </p>
               </div>
+
+              <Link
+                href="/library"
+                className="text-[15px] leading-[20px] font-semibold text-[#C52B2B] hover:text-[#DD3333] transition-colors shrink-0"
+              >
+                Xem toàn bộ thư viện
+              </Link>
             </div>
+
+            <div className="mt-10 lg:mt-12">
+              <HomeDemoExplorer demos={featuredDemos} failure={failure} />
+            </div>
+
+            <p className="mt-6 text-[13px] leading-[18.2px] text-[#58636B]">
+              Danh sách được cập nhật theo nội dung do quản trị viên công khai.
+            </p>
           </div>
         </section>
 
-        {/* Invitation CTA Section */}
-        <section className="bg-white py-[65px] lg:py-[112px]">
-          <div className="max-w-[1120px] mx-auto px-6 lg:px-0 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-12">
-            <h2 className="text-[34px] leading-[40.8px] lg:text-[48px] lg:leading-[55.2px] font-medium text-[#262A2D] tracking-[-0.02em]">
-              Bắt đầu từ một
-              <br />
-              trải nghiệm thực tế.
-            </h2>
+        {/* Explore by Category - Horizontal Scroll Rail (2A) */}
+        <HomeCategoryRail categories={categories} />
 
-            <Button
-              href="/library"
-              variant="primary"
-              className="w-[280px] lg:w-[252px] shrink-0"
-            >
-              Khám phá thư viện
-            </Button>
-          </div>
-        </section>
+        {/* About KaizenGo + 8 Core Values */}
+        <HomeAboutSection />
       </main>
 
       <Footer />

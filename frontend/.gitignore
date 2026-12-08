@@ -10,6 +10,8 @@
 
 # next.js
 /.next/
+/.next-production/
+/.next-verification/
 /out/
 
 # production
