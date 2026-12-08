@@ -26,7 +26,7 @@ Dự án được tổ chức thành 2 phân hệ độc lập:
 ## 3. Cấu trúc thư mục
 
 ```text
-showcase-kaizengo/
+kaizengo-showcase/
 ├── frontend/                      # Ứng dụng giao diện người dùng (Next.js App Router)
 │   ├── public/
 │   │   └── assets/                # Logo KaizenGo, ảnh nền, ảnh minh họa, logo 8 đối tác, icon SVG
