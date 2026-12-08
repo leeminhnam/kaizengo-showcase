@@ -1,33 +1,18 @@
 import { NextResponse, type NextRequest } from 'next/server'
-import {
-  ADMIN_DEFAULT_PATH,
-  ADMIN_LOGIN_PATH,
-  ADMIN_SESSION_COOKIE,
-} from '@/lib/auth'
+
+function backendOrigin() {
+  return (process.env.INTERNAL_API_BASE_URL || 'http://127.0.0.1:8080/api/v1')
+    .replace(/\/$/, '')
+    .replace(/\/api\/v1$/, '')
+}
 
 export function middleware(request: NextRequest) {
-  const { pathname, search } = request.nextUrl
-  const session = request.cookies.get(ADMIN_SESSION_COOKIE)?.value
-  const isLoginPage = pathname === ADMIN_LOGIN_PATH
-
-  if (isLoginPage) {
-    if (session) {
-      return NextResponse.redirect(new URL(ADMIN_DEFAULT_PATH, request.url))
-    }
-    return NextResponse.next()
-  }
-
-  if (!session) {
-    const loginUrl = new URL(ADMIN_LOGIN_PATH, request.url)
-    if (pathname !== '/admin') {
-      loginUrl.searchParams.set('from', `${pathname}${search}`)
-    }
-    return NextResponse.redirect(loginUrl)
-  }
-
-  return NextResponse.next()
+  const target = new URL(backendOrigin())
+  target.pathname = request.nextUrl.pathname
+  target.search = request.nextUrl.search
+  return NextResponse.rewrite(target)
 }
 
 export const config = {
-  matcher: ['/admin/:path*'],
+  matcher: ['/demo/:path*'],
 }

@@ -57,3 +57,154 @@
     animation: none;
   }
 }
+
+/* Progressive left-side blur for Hero text legibility */
+.hero-progressive-blur-soft {
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  mask-image: linear-gradient(to right, black 0%, black 42%, transparent 74%);
+  -webkit-mask-image: linear-gradient(to right, black 0%, black 42%, transparent 74%);
+}
+
+.hero-progressive-blur-strong {
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  mask-image: linear-gradient(to right, black 0%, black 28%, transparent 58%);
+  -webkit-mask-image: linear-gradient(to right, black 0%, black 28%, transparent 58%);
+}
+
+/* Hide scrollbars on horizontal showcase rail while keeping native scroll */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Hover-expand behavior on pointer devices; always expanded on touch devices */
+.demo-card-details {
+  display: grid;
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .demo-card-details {
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition: grid-template-rows 340ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease;
+  }
+
+  .demo-card:hover .demo-card-details,
+  .demo-card:focus-within .demo-card-details {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+}
+
+.demo-card-details > div {
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .demo-card-details {
+    transition: opacity 180ms ease;
+  }
+}
+
+/* Scoped pill pagination styling for Public Demo Library */
+.showcase-pagination .ant-pagination-item,
+.showcase-pagination .ant-pagination-prev .ant-pagination-item-link,
+.showcase-pagination .ant-pagination-next .ant-pagination-item-link {
+  border-radius: 9999px !important;
+  border-color: #D9DEDF !important;
+}
+
+.showcase-pagination .ant-pagination-item-active {
+  background-color: #161616 !important;
+  border-color: #161616 !important;
+}
+
+.showcase-pagination .ant-pagination-item-active a {
+  color: #FFFFFF !important;
+}
+
+/* Apple-style Header Mega-Menu flyout, curtain blur, and staggered items */
+.apple-nav-curtain {
+  background-color: rgba(232, 232, 237, 0.42);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 220ms cubic-bezier(0.4, 0, 0.6, 1) 0ms, visibility 0ms linear 220ms;
+}
+
+.apple-nav-curtain[data-open="true"] {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  transition: opacity 320ms cubic-bezier(0.4, 0, 0.6, 1) 80ms, visibility 0ms linear 0ms;
+}
+
+/* Fallback page blur ensures crisp Apple-style blur even on browsers where fixed backdrop-filter skips compositing */
+header ~ main,
+header ~ section,
+header ~ footer {
+  transition: filter 280ms cubic-bezier(0.4, 0, 0.6, 1);
+}
+
+header:has(.apple-nav-flyout[data-open="true"]) ~ main,
+header:has(.apple-nav-flyout[data-open="true"]) ~ section,
+header:has(.apple-nav-flyout[data-open="true"]) ~ footer {
+  filter: blur(10px);
+}
+
+.apple-nav-flyout {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  pointer-events: none;
+  transition: grid-template-rows 220ms cubic-bezier(0.4, 0, 0.6, 1), visibility 0ms linear 220ms;
+}
+
+.apple-nav-flyout[data-open="true"] {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  pointer-events: auto;
+  transition: grid-template-rows 320ms cubic-bezier(0.4, 0, 0.6, 1), visibility 0ms linear 0ms;
+}
+
+.apple-nav-flyout > div {
+  overflow: hidden;
+}
+
+.apple-flyout-item {
+  opacity: 0;
+  transform: translateY(-4px);
+  transition: opacity 160ms cubic-bezier(0.4, 0, 0.6, 1) 0ms, transform 160ms cubic-bezier(0.4, 0, 0.6, 1) 0ms;
+}
+
+.apple-nav-flyout[data-open="true"] .apple-flyout-item {
+  opacity: 1;
+  transform: translateY(0);
+  transition:
+    opacity 320ms cubic-bezier(0.4, 0, 0.6, 1) var(--flyout-delay, 80ms),
+    transform 320ms cubic-bezier(0.4, 0, 0.6, 1) var(--flyout-delay, 80ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .apple-nav-curtain,
+  .apple-nav-curtain[data-open="true"],
+  .apple-nav-flyout,
+  .apple-nav-flyout[data-open="true"],
+  .apple-flyout-item,
+  .apple-nav-flyout[data-open="true"] .apple-flyout-item,
+  header ~ main,
+  header ~ section,
+  header ~ footer {
+    transform: none;
+    transition: opacity 150ms ease 0ms;
+  }
+}

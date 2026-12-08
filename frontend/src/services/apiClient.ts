@@ -1,62 +1,43 @@
-const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL?.replace(/\/$/, '') || 'http://localhost:8080/api/v1'
-
 export interface ApiRequestOptions extends Omit<RequestInit, 'body'> {
   body?: unknown
-  token?: string
 }
-
+export interface Envelope<T> { data: T }
+export interface Page<T> extends Envelope<T[]> {
+  meta: { page: number; page_size: number; total: number; total_pages: number }
+}
+export interface FieldError { field: string; code: string; message: string }
 export class ApiError extends Error {
-  status: number
-  data: unknown
-
-  constructor(message: string, status: number, data?: unknown) {
+  constructor(message: string, public status: number, public data?: { code?: string; errors?: FieldError[] }) {
     super(message)
     this.name = 'ApiError'
-    this.status = status
-    this.data = data
   }
 }
-
-export async function apiRequest<T>(
-  endpoint: string,
-  options: ApiRequestOptions = {}
-): Promise<T> {
-  const { body, token, headers, ...rest } = options
-  const url = `${API_BASE_URL}${endpoint.startsWith('/') ? endpoint : `/${endpoint}`}`
-
-  const response = await fetch(url, {
-    ...rest,
-    headers: {
-      'Content-Type': 'application/json',
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      ...headers,
-    },
-    body: body !== undefined ? JSON.stringify(body) : undefined,
+export async function apiRequest<T>(endpoint: string, options: ApiRequestOptions = {}): Promise<T> {
+  const { body, headers, ...rest } = options
+  const form = body instanceof FormData
+  const requestHeaders = new Headers(headers)
+  if (body !== undefined && !form) requestHeaders.set('Content-Type', 'application/json')
+  const response = await fetch(`/api/v1${endpoint.startsWith('/') ? endpoint : `/${endpoint}`}`, {
+    ...rest, credentials: 'same-origin', cache: 'no-store', headers: requestHeaders,
+    body: body === undefined ? undefined : form ? body : JSON.stringify(body),
   })
-
-  const contentType = response.headers.get('content-type') || ''
-  const payload = contentType.includes('application/json')
-    ? await response.json().catch(() => null)
-    : await response.text().catch(() => null)
-
+  const payload = response.status === 204 ? undefined : await response.json().catch(() => null)
   if (!response.ok) {
-    const message =
-      (payload && typeof payload === 'object' && 'message' in payload && String(payload.message)) ||
-      `Request failed with status ${response.status}`
-    throw new ApiError(message, response.status, payload)
+    if (response.status === 401 && endpoint !== '/auth/login' && typeof window !== 'undefined') {
+      window.location.replace(`/admin/login?from=${encodeURIComponent(window.location.pathname)}`)
+    }
+    throw new ApiError(payload?.message || `Yêu cầu thất bại (${response.status}).`, response.status, payload)
   }
-
   return payload as T
 }
-
+export function errorMessage(error: unknown): string {
+  if (error instanceof ApiError && error.data?.errors?.length) {
+    return error.data.errors.map(field => `${field.field}: ${field.message}`).join('; ')
+  }
+  return error instanceof Error ? error.message : 'Không thể kết nối máy chủ.'
+}
 export const API_ENDPOINTS = {
-  auth: {
-    login: '/auth/login',
-    me: '/auth/me',
-  },
-  categories: '/admin/categories',
-  demos: '/admin/demos',
+  auth: { login: '/auth/login', me: '/auth/me', logout: '/auth/logout' },
+  categories: '/admin/categories', demos: '/admin/demos', users: '/admin/users',
   demoHealthCheck: (id: number) => `/admin/demos/${id}/health-check`,
-  users: '/admin/users',
 } as const

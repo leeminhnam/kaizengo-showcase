@@ -13,6 +13,7 @@ export interface ButtonProps
   size?: ButtonSize
   fullWidth?: boolean
   href?: string
+  nativeLink?: boolean
   children: ReactNode
 }
 
@@ -36,6 +37,7 @@ export function Button({
   size = 'lg',
   fullWidth = false,
   href,
+  nativeLink = false,
   className = '',
   children,
   onClick,
@@ -52,21 +54,36 @@ export function Button({
     .join(' ')
 
   if (href) {
+    const linkClass = fullWidth ? 'block w-full' : 'inline-block'
+    const buttonEl = (
+      <AntButton
+        type={variant === 'primary' ? 'primary' : 'default'}
+        size={antSize}
+        block={fullWidth}
+        className={mergedClass}
+        {...rest}
+      >
+        {children}
+      </AntButton>
+    )
+    if (nativeLink) {
+      return (
+        <a
+          href={href}
+          onClick={onClick as React.MouseEventHandler<HTMLAnchorElement> | undefined}
+          className={linkClass}
+        >
+          {buttonEl}
+        </a>
+      )
+    }
     return (
       <Link
         href={href}
         onClick={onClick as React.MouseEventHandler<HTMLAnchorElement> | undefined}
-        className={fullWidth ? 'block w-full' : 'inline-block'}
+        className={linkClass}
       >
-        <AntButton
-          type={variant === 'primary' ? 'primary' : 'default'}
-          size={antSize}
-          block={fullWidth}
-          className={mergedClass}
-          {...rest}
-        >
-          {children}
-        </AntButton>
+        {buttonEl}
       </Link>
     )
   }

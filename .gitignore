@@ -1,0 +1,7 @@
+docs/*
+.playwright-mcp/*
+.playwright-cli/*
+.impeccable/*
+asset-data/*
+PRODUCT.md
+SRS.docx

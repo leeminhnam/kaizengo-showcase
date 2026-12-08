@@ -2,6 +2,12 @@
 
 **KaizenGo Showcase** là nền tảng web trưng bày và trải nghiệm trực tiếp các giải pháp phần mềm công nghiệp, quản trị doanh nghiệp và IoT/IIoT của **KaizenGo** (như **MESGO**, **ERPGO**, **Quản lý kho** và các video giới thiệu giải pháp) theo từng nghiệp vụ thực tế.
 
+## Trạng thái triển khai
+
+Frontend đã dùng API Go thật: login/logout, CRUD Admin, thư viện, xem video `/video/{slug}` và reverse proxy toàn trang `/demo/{slug}/` (không iframe) cho static web demo. Backend có Public API, Test Connection, MinIO/upload/tạo thumbnail và path-based proxy; Compose có cả frontend/backend/PostgreSQL/MinIO, tunnel tắt mặc định.
+
+Hướng dẫn cấu hình, giới hạn bảo mật và kiểm tra build nằm tại [server/README.md](server/README.md). Quy ước làm việc, gồm việc không tự thêm file test, nằm tại [AGENTS.md](AGENTS.md). Proxy hiện chỉ GET/HEAD; chưa triển khai production hoặc kiểm chứng tương thích các demo LAN/CDN thực tế. Dữ liệu mock cũ không còn được dùng làm fallback khi API lỗi.
+
 ---
 
 ## 1. Mục tiêu hệ thống
@@ -35,26 +41,29 @@ kaizengo-showcase/
 │   │   │   ├── admin/
 │   │   │   │   ├── login/         # Trang đăng nhập quản trị (/admin/login)
 │   │   │   │   └── (dashboard)/   # Phân hệ quản trị có AdminShell (/admin, /categories, /demos, /users)
-│   │   │   ├── demo/[slug]/       # Trang Viewer trải nghiệm demo (/demo/:slug)
+│   │   │   ├── video/[slug]/      # Trang xem demo video (/video/:slug)
 │   │   │   ├── library/           # Trang Thư viện demo (/library)
 │   │   │   ├── globals.css        # Design tokens Tailwind v4 & hiệu ứng marquee
 │   │   │   ├── layout.tsx         # RootLayout (next/font Inter + AntdProvider + Metadata)
 │   │   │   └── page.tsx           # Trang chủ (/)
+│   │   ├── middleware.ts          # Rewrite /demo/:path* sang Go reverse proxy giữ trailing slash
 │   │   ├── components/
 │   │   │   ├── admin/             # AdminShell, DashboardOverview, CategoriesManager, DemosManager, UsersManager
 │   │   │   ├── layout/            # BrandLogo, Navbar, Footer
 │   │   │   ├── providers/         # AntdProvider (AntdRegistry + ConfigProvider vi_VN)
 │   │   │   ├── showcase/          # PartnerMarquee, DemoPreviewVisual, LibraryClient
 │   │   │   └── ui/                # Bộ UI dùng chung bọc Ant Design (Button, Card, Input, Modal, ...)
-│   │   ├── data/                  # Dữ liệu mẫu Showcase & Admin tương thích SRS
-│   │   ├── services/              # HTTP API client chuẩn bị kết nối backend Go (apiClient.ts)
+│   │   ├── data/                  # Tài nguyên thương hiệu tĩnh; mock cũ không còn dùng ở runtime
+│   │   ├── services/              # Same-origin API, SSR auth, Public mapping và fetch lifecycle
 │   │   ├── theme/                 # Cấu hình theme Ant Design theo design token KaizenGo (antdTheme.ts)
 │   │   └── types/                 # Định nghĩa TypeScript cho Showcase & Admin (SRS)
 │   ├── next.config.ts
 │   ├── postcss.config.mjs
 │   └── package.json
-├── server/                        # Backend Go (Golang) — sẽ bổ sung API & demo proxy
+├── server/                        # Backend Go (Golang) - API & demo proxy
 │   └── README.md
+├── Makefile                       # Lệnh rút gọn triển khai Docker + Cloudflare Tunnel
+├── HANDOVER.md                    # Hướng dẫn bàn giao và vận hành
 └── README.md
 ```
 
@@ -71,15 +80,15 @@ kaizengo-showcase/
   - Tìm kiếm trực tiếp theo tên hoặc mô tả demo.
   - Bộ lọc theo nghiệp vụ (sidebar trên desktop, modal **Chọn nghiệp vụ** toàn màn hình trên mobile).
   - Xử lý trạng thái rỗng khi danh mục hoặc từ khóa chưa có demo phù hợp, kèm nút xóa bộ lọc nhanh.
-- **Không gian trải nghiệm (`/demo/:slug`)**:
-  - Thanh tiêu đề hiển thị tên demo, phân loại (`Tương tác` / `Video`) và điều hướng quay lại thư viện.
-  - Khung hiển thị toàn màn hình sẵn sàng nhúng ứng dụng web thật hoặc trình phát video khi kết nối backend Go.
+- **Trải nghiệm demo web (`/demo/:slug/`) và video (`/video/:slug`)**:
+  - Demo web (`type=web`) được reverse proxy trực tiếp toàn trang từ backend Go qua `/demo/:slug/` (không dùng iframe; tự redirect `/demo/:slug` sang `/demo/:slug/`).
+  - Demo video (`type=video`) mở tại `/video/:slug`, đọc động từ Public API và phát trực tiếp video từ CDN. Demo ẩn hoặc không tồn tại trả 404.
 
 ---
 
-## 5. Mô hình dữ liệu dự kiến (theo SRS)
+## 5. Mô hình dữ liệu (theo SRS)
 
-Khi tích hợp backend Go, hệ thống dự kiến quản lý 4 bảng dữ liệu chính:
+Backend quản lý đúng 4 bảng nghiệp vụ, 34 cột theo bảng mô tả SRS:
 
 - **`categories`**: Danh mục nghiệp vụ (hỗ trợ phân cấp cha – con qua `parent_id`, thứ tự hiển thị `sort_order`, trạng thái `is_active`).
 - **`demos`**: Thông tin nội dung demo (`name`, `slug`, `description`, `thumbnail_url`, `type`: `web` | `video`, `source_url`, `category_id`).
@@ -90,7 +99,7 @@ Khi tích hợp backend Go, hệ thống dự kiến quản lý 4 bảng dữ li
 
 ## 6. Hướng dẫn chạy Frontend
 
-**Yêu cầu:** Node.js >= 20
+**Yêu cầu:** Node.js 24 LTS. Backend cần được khởi tạo theo [server/README.md](server/README.md); cấu hình INTERNAL_API_BASE_URL theo frontend/.env.example. Không còn tài khoản đăng nhập mock.
 
 ```bash
 cd frontend

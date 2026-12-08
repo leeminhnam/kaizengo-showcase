@@ -1,27 +1,35 @@
-import { Badge } from '@/components/ui'
 import type { DemoVisualVariant } from '@/types/showcase'
 
 interface DemoPreviewVisualProps {
   variant: DemoVisualVariant
   compact?: boolean
+  thumbnailUrl?: string
+  name?: string
 }
 
-export function DemoPreviewVisual({ variant, compact = false }: DemoPreviewVisualProps) {
+export function DemoPreviewVisual({ variant, compact = false, thumbnailUrl, name }: DemoPreviewVisualProps) {
   const containerHeight = compact ? 'h-[185px]' : 'h-[225px] md:h-[258px]'
+
+  if (thumbnailUrl) return <img src={thumbnailUrl} alt={name || 'Ảnh demo'} className={`w-full ${containerHeight} rounded-[12px] bg-[#E8EDED] object-contain`} />
 
   if (variant === 'mesgo') {
     return (
       <div
-        className={`relative w-full ${containerHeight} rounded-[12px] bg-[#E8EDED] overflow-hidden`}
+        className={`relative w-full ${containerHeight} rounded-[12px] bg-[#E8EDED] overflow-hidden flex flex-col justify-between ${
+          compact ? 'px-5 py-4' : 'px-[26px] py-[22px]'
+        }`}
       >
-        <img
-          src="/assets/demo-robot.png"
-          alt="Minh họa giải pháp điều hành sản xuất MESGO"
-          className="w-full h-full object-cover"
-        />
-        <Badge variant="white" size="sm" className="absolute left-3.5 bottom-3">
-          Ảnh minh họa
-        </Badge>
+        <div
+          className={`font-medium text-[#262A2D] tracking-[-0.02em] ${
+            compact ? 'text-[26px] leading-[30px]' : 'text-[34px] md:text-[36px] leading-[39.6px]'
+          }`}
+        >
+          {name || 'MESGO'}
+        </div>
+
+        <span className="text-[11px] leading-[15.4px] font-normal text-[#58636B]">
+          Chưa có ảnh đại diện
+        </span>
       </div>
     )
   }
@@ -128,23 +136,17 @@ export function DemoPreviewVisual({ variant, compact = false }: DemoPreviewVisua
 
   return (
     <div
-      className={`relative w-full ${containerHeight} rounded-[12px] bg-[#E8EDED] overflow-hidden`}
+      className={`relative w-full ${containerHeight} rounded-[12px] bg-[#161616] overflow-hidden`}
     >
-      <img
-        src="/assets/demo-robot.png"
-        alt="Poster video giới thiệu giải pháp KaizenGo"
-        className="w-full h-full object-cover"
-      />
-      <div className="absolute inset-0 bg-[#161616]/45" aria-hidden="true" />
       <div className="absolute inset-0 flex items-center justify-center">
         <img
           src="/assets/icon-play.svg"
           alt="Phát video"
-          className="w-[52px] h-[52px] drop-shadow-md transition-transform duration-200 group-hover:scale-105"
+          className="w-[52px] h-[52px] transition-transform duration-200 group-hover:scale-105"
         />
       </div>
-      <span className="absolute left-[18px] bottom-3 text-[12px] leading-[16.8px] font-normal text-white">
-        Poster minh họa
+      <span className="absolute left-[18px] bottom-3 text-[12px] leading-[16.8px] font-normal text-[#D2D8DA]">
+        Video demo
       </span>
     </div>
   )

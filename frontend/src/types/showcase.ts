@@ -15,6 +15,7 @@ export interface DemoItem {
   id: number
   categoryId: number
   categorySlug: string
+  categoryName?: string
   name: string
   libraryTitle: string
   slug: string
