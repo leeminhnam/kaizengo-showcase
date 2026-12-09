@@ -13,8 +13,9 @@ export function ImmersiveDemoCard({ demo }: ImmersiveDemoCardProps) {
     ? `${demo.typeLabel} - ${demo.categoryName}`
     : demo.typeLabel
 
-  const cardClass =
-    'demo-card group relative block h-[360px] sm:h-[388px] rounded-[28px] overflow-hidden bg-[#161616] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#DD3333] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F0F3F3]'
+  const cardClass = `demo-card group relative isolate block h-[360px] sm:h-[388px] rounded-[28px] overflow-hidden [transform:translateZ(0)] ${
+    demo.thumbnailUrl ? 'bg-[#E8EDED]' : 'bg-[#161616]'
+  } focus:outline-none focus-visible:ring-2 focus-visible:ring-[#DD3333] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F0F3F3]`
 
   const content = (
     <>
@@ -26,7 +27,7 @@ export function ImmersiveDemoCard({ demo }: ImmersiveDemoCardProps) {
       />
 
       {/* Edge-to-edge bottom frosted dock clipped by outer 28px card radius */}
-      <div className="absolute inset-x-0 bottom-0 z-10 border-t border-white/15 bg-[#161616]/82 backdrop-blur-xl px-6 py-5">
+      <div className="absolute -inset-x-px -bottom-px z-10 border-t border-white/15 bg-[#161616]/82 backdrop-blur-xl px-6 py-5">
         <h3 className="text-[20px] leading-[26px] font-semibold text-white tracking-[-0.015em] line-clamp-2">
           {demo.name}
         </h3>

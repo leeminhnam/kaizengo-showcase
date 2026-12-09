@@ -108,15 +108,17 @@ export function DemoStageVisual({
   return (
     <div
       ref={containerRef}
-      className="relative w-full h-full bg-[#161616] overflow-hidden select-none"
+      className={`relative w-full h-full overflow-hidden select-none ${
+        demo.thumbnailUrl ? 'bg-[#E8EDED]' : 'bg-[#161616]'
+      }`}
     >
       {demo.thumbnailUrl ? (
         <img
           src={demo.thumbnailUrl}
           alt={demo.name}
-          className={`w-full h-full object-cover object-center ${
+          className={`absolute -inset-px w-[calc(100%+2px)] h-[calc(100%+2px)] max-w-none object-cover object-center ${
             hoverZoom
-              ? 'transition-transform duration-500 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100'
+              ? 'transition-transform duration-500 ease-out will-change-transform group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100'
               : ''
           }`}
         />
